@@ -23,6 +23,7 @@ public class NexaRankEnrichedQuery {
     private List<String> personalizedBoostIds;
     private Integer maxPerBrand;
     private Integer maxPerCategory;
+    private ExtractedFilters extractedFilters;
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record BoostInstruction(String field, String value, float factor) {}
@@ -32,6 +33,22 @@ public class NexaRankEnrichedQuery {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record BuryInstruction(String field, String value, float factor) {}
+
+    /**
+     * NR-TBD: hard filters NexaRank's FILTER_EXTRACTION stage pulled out of the
+     * query text ("boots under $100" -> ranges {price: max 100}). Field names are
+     * the tenant's own engine fields from facet_config. searchText is the query
+     * with the filter phrases removed, or null if nothing was removed.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record ExtractedFilters(Map<String, Range> ranges, Map<String, String> terms, String searchText) {
+        public boolean isEmpty() {
+            return (ranges == null || ranges.isEmpty()) && (terms == null || terms.isEmpty());
+        }
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Range(Double min, Double max) {}
 
     public static NexaRankEnrichedQuery passthrough(String query) {
         NexaRankEnrichedQuery r = new NexaRankEnrichedQuery();
@@ -60,6 +77,7 @@ public class NexaRankEnrichedQuery {
     public boolean isRedirect(){ return redirectUrl != null && !redirectUrl.isBlank(); }
     public boolean hasPersonalization() { return personalizedBoostIds != null && !personalizedBoostIds.isEmpty(); }
     public boolean hasDiversity() { return maxPerBrand != null || maxPerCategory != null; }
+    public boolean hasExtractedFilters() { return extractedFilters != null && !extractedFilters.isEmpty(); }
 
     public String getOriginalQuery() { return originalQuery; }
     public void setOriginalQuery(String q) { this.originalQuery = q; }
@@ -105,4 +123,6 @@ public class NexaRankEnrichedQuery {
 
     public Integer getMaxPerCategory() { return maxPerCategory; }
     public void setMaxPerCategory(Integer maxPerCategory) { this.maxPerCategory = maxPerCategory; }
+    public ExtractedFilters getExtractedFilters() { return extractedFilters; }
+    public void setExtractedFilters(ExtractedFilters extractedFilters) { this.extractedFilters = extractedFilters; }
 }
