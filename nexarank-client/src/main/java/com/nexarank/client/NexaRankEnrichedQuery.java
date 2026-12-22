@@ -35,7 +35,7 @@ public class NexaRankEnrichedQuery {
     public record BuryInstruction(String field, String value, float factor) {}
 
     /**
-     * NR-TBD: hard filters NexaRank's FILTER_EXTRACTION stage pulled out of the
+     * NR-209: hard filters NexaRank's FILTER_EXTRACTION stage pulled out of the
      * query text ("boots under $100" -> ranges {price: max 100}). Field names are
      * the tenant's own engine fields from facet_config. searchText is the query
      * with the filter phrases removed, or null if nothing was removed.
